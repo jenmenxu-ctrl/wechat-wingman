@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微语参谋</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="panelRoot" class="sidecar-root">
+    <!-- Monochrome Apple Silver/Graphite Liquid Rim Glow -->
+    <div class="rim-glow" aria-hidden="true"></div>
+
+    <!-- Compact Top Header with Theme Switch & Close (×) -->
+    <header class="top-bar">
+      <div class="contact-cluster">
+        <span id="statusDot" class="status-dot" title="引擎状态"></span>
+        <span id="contactTitle" class="contact-title">微语参谋</span>
+        <button id="btnWatchPill" class="watch-chip active" type="button" title="切换自动监听">
+          <span class="watch-pulse"></span>
+          <span>自动</span>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnThemeToggle" class="circle-glass-btn" type="button" title="切换苹果白 / 苹果黑">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.35" />
+            <path d="M8 2.5A5.5 5.5 0 0 1 8 13.5Z" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="btnCaptureNow" class="capture-btn" type="button">
+          <span class="capture-label">抓取</span>
+        </button>
+        <button id="btnClosePanel" class="circle-glass-btn close-btn" type="button" title="关闭微语参谋" aria-label="关闭">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4.75 4.75L11.25 11.25M11.25 4.75L4.75 11.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Single-line whisper bar -->
+    <div id="whisperLine" class="whisper-line hidden"></div>
+
+    <!-- Main Stage: 4 Replies -->
+    <main class="stage" id="mainStage">
+      <div id="emptyState" class="empty-glass">
+        <div class="empty-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="12" rx="4.5" fill="currentColor" />
+            <circle cx="8.5" cy="11" r="1.2" fill="var(--cta-ink)" />
+            <circle cx="12" cy="11" r="1.2" fill="var(--cta-ink)" />
+            <circle cx="15.5" cy="11" r="1.2" fill="var(--cta-ink)" />
+          </svg>
+        </div>
+        <div class="empty-title">自动读微信上下文 出 4 种回复</div>
+        <div class="empty-sub">打开左侧任意微信聊天窗口，自动结合整屏上下文给出 4 种不同风格回复，也可随时点右上「抓取」</div>
+        <div class="empty-actions">
+          <button id="btnEmptyCapture" class="pill-action primary" type="button">抓取当前微信</button>
+          <label class="pill-action subtle">
+            导入截图
+            <input id="fileScreenshot" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+      </div>
+
+      <!-- Loading Shimmer Skeleton (Monochrome Apple Glass Shimmer) -->
+      <div id="skeletonList" class="card-stack hidden" aria-hidden="true">
+        <div class="glass-card skeleton-card">
+          <div class="sk-row"><span class="sk-pill"></span><span class="sk-btn"></span></div>
+          <div class="sk-line w-85"></div>
+          <div class="sk-line w-55"></div>
+        </div>
+        <div class="glass-card skeleton-card">
+          <div class="sk-row"><span class="sk-pill"></span><span class="sk-btn"></span></div>
+          <div class="sk-line w-75"></div>
+          <div class="sk-line w-45"></div>
+        </div>
+        <div class="glass-card skeleton-card">
+          <div class="sk-row"><span class="sk-pill"></span><span class="sk-btn"></span></div>
+          <div class="sk-line w-90"></div>
+          <div class="sk-line w-60"></div>
+        </div>
+        <div class="glass-card skeleton-card">
+          <div class="sk-row"><span class="sk-pill"></span><span class="sk-btn"></span></div>
+          <div class="sk-line w-85"></div>
+          <div class="sk-line w-45"></div>
+        </div>
+      </div>
+
+      <!-- Real 4 Replies -->
+      <div id="replyList" class="card-stack hidden"></div>
+    </main>
+
+    <!-- Slim Bottom Dock -->
+    <footer class="bottom-dock">
+      <div class="dock-left">
+        <button id="btnRegenerate" class="dock-btn" type="button">换一批</button>
+        <button id="btnOpenIce" class="dock-btn" type="button">破冰</button>
+        <button id="btnClearCtx" class="dock-btn" type="button" title="切换聊天对象时清空上下文记忆">新对话</button>
+      </div>
+      <div class="dock-right">
+        <label class="dock-btn" title="导入截图">
+          图
+          <input id="fileScreenshotDock" type="file" accept="image/*" hidden />
+        </label>
+        <button id="btnOpenSettings" class="dock-btn" type="button">设置</button>
+      </div>
+    </footer>
+
+    <!-- Slide-Up Sheet: Icebreaker -->
+    <div id="sheetIce" class="glass-sheet hidden" role="dialog" aria-label="主动破冰">
+      <div class="sheet-head">
+        <span class="sheet-title">主动开场</span>
+        <button class="sheet-close" data-close="sheetIce" type="button">完成</button>
+      </div>
+      <div class="sheet-body">
+        <div id="sceneChips" class="chip-row">
+          <button class="chip active" data-scene="first_hello" type="button">刚加上</button>
+          <button class="chip" data-scene="reconnect" type="button">好久没聊</button>
+          <button class="chip" data-scene="moments_reply" type="button">评朋友圈</button>
+          <button class="chip" data-scene="weekend_invite" type="button">约见面</button>
+          <button class="chip" data-scene="revive_dead_chat" type="button">接断话</button>
+        </div>
+        <input id="iceClue" class="glass-input" type="text" placeholder="可选线索 如 她刚发了去吃火锅" />
+        <button id="btnGenIcebreaker" class="pill-action primary full" type="button">生成 3 条开场</button>
+        <div id="iceList" class="card-stack compact"></div>
+      </div>
+    </div>
+
+    <!-- Slide-Up Sheet: Settings -->
+    <div id="sheetSettings" class="glass-sheet hidden" role="dialog" aria-label="设置">
+      <div class="sheet-head">
+        <span class="sheet-title">偏好设置</span>
+        <button class="sheet-close" data-close="sheetSettings" type="button">完成</button>
+      </div>
+      <div class="sheet-body">
+        <div class="setting-row">
+          <span>外观主题</span>
+          <div class="theme-seg">
+            <button id="segLight" class="seg-btn active" data-theme="light" type="button">苹果白</button>
+            <button id="segDark" class="seg-btn" data-theme="dark" type="button">苹果黑</button>
+          </div>
+        </div>
+        <label class="setting-row">
+          <span>零标点纯空格</span>
+          <input id="setZeroPunc" type="checkbox" checked />
+        </label>
+        <label class="setting-row">
+          <span>自动读取微信画面上下文</span>
+          <input id="setWatchEnabled" type="checkbox" checked />
+        </label>
+        <div class="field">
+          <label class="field-lbl" for="setMyName">我的称呼</label>
+          <input id="setMyName" class="glass-input" type="text" placeholder="不填则不自报名字" />
+        </div>
+        <div class="field">
+          <label class="field-lbl" for="setModel">千问本地模型</label>
+          <select id="setModel" class="glass-input"></select>
+        </div>
+        <div class="field">
+          <label class="field-lbl" for="setMyPersona">说话风格</label>
+          <textarea id="setMyPersona" class="glass-input" rows="2"></textarea>
+        </div>
+        <div class="field-lbl">开启后，切到任意微信聊天或收到对方新消息，本机千问四会自动读整屏上下文生成 4 种零标点回复。关闭「自动」即可暂停。</div>
+        <div id="diagLine" class="diag-line"></div>
+        <div class="sheet-actions">
+          <button id="btnOpenScreenPrivacy" class="pill-action subtle" type="button">录屏授权</button>
+          <button id="btnOpenAxPrivacy" class="pill-action subtle" type="button">辅助功能授权</button>
+          <button id="btnSaveSettings" class="pill-action primary" type="button">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Floating Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
